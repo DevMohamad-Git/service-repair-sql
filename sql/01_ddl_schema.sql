@@ -1,14 +1,3 @@
--- =============================================================================
--- File: sql/01_ddl_schema.sql
--- Database: service_repair_db (PostgreSQL 18)
--- Description: DDL schema definition for the Service & Repair Management System.
---              Creates 8 tables in parent-to-child order with explicit constraints,
---              foreign key indexes, table comments, and ALTER TABLE extensions.
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- 1. service_categories (Parent table)
--- -----------------------------------------------------------------------------
 CREATE TABLE service_categories (
     category_id   INTEGER GENERATED ALWAYS AS IDENTITY,
     category_name VARCHAR(100) NOT NULL,
@@ -19,9 +8,6 @@ CREATE TABLE service_categories (
     CONSTRAINT uq_service_categories_category_name UNIQUE (category_name)
 );
 
--- -----------------------------------------------------------------------------
--- 2. customers (Parent table)
--- -----------------------------------------------------------------------------
 CREATE TABLE customers (
     customer_id INTEGER GENERATED ALWAYS AS IDENTITY,
     full_name   VARCHAR(120) NOT NULL,
@@ -35,9 +21,6 @@ CREATE TABLE customers (
     CONSTRAINT uq_customers_email UNIQUE (email)
 );
 
--- -----------------------------------------------------------------------------
--- 3. technicians (Parent table)
--- -----------------------------------------------------------------------------
 CREATE TABLE technicians (
     technician_id INTEGER GENERATED ALWAYS AS IDENTITY,
     full_name     VARCHAR(120) NOT NULL,
@@ -51,9 +34,6 @@ CREATE TABLE technicians (
     CONSTRAINT ck_technicians_hourly_rate CHECK (hourly_rate > 0)
 );
 
--- -----------------------------------------------------------------------------
--- 4. services (Child of service_categories)
--- -----------------------------------------------------------------------------
 CREATE TABLE services (
     service_id        INTEGER GENERATED ALWAYS AS IDENTITY,
     category_id       INTEGER NOT NULL,
@@ -69,9 +49,6 @@ CREATE TABLE services (
     CONSTRAINT ck_services_estimated_minutes CHECK (estimated_minutes > 0)
 );
 
--- -----------------------------------------------------------------------------
--- 5. requests (Child of customers and technicians; technician_id is nullable)
--- -----------------------------------------------------------------------------
 CREATE TABLE requests (
     request_id    INTEGER GENERATED ALWAYS AS IDENTITY,
     customer_id   INTEGER NOT NULL,
@@ -92,9 +69,6 @@ CREATE TABLE requests (
     )
 );
 
--- -----------------------------------------------------------------------------
--- 6. request_items (Child of requests and services)
--- -----------------------------------------------------------------------------
 CREATE TABLE request_items (
     item_id    INTEGER GENERATED ALWAYS AS IDENTITY,
     request_id INTEGER NOT NULL,
@@ -113,9 +87,6 @@ CREATE TABLE request_items (
     CONSTRAINT ck_request_items_unit_price CHECK (unit_price >= 0)
 );
 
--- -----------------------------------------------------------------------------
--- 7. payments (Child of requests)
--- -----------------------------------------------------------------------------
 CREATE TABLE payments (
     payment_id     INTEGER GENERATED ALWAYS AS IDENTITY,
     request_id     INTEGER NOT NULL,
@@ -137,9 +108,6 @@ CREATE TABLE payments (
     )
 );
 
--- -----------------------------------------------------------------------------
--- 8. reviews (Child of requests; 1-to-1 via UNIQUE constraint on request_id)
--- -----------------------------------------------------------------------------
 CREATE TABLE reviews (
     review_id  INTEGER GENERATED ALWAYS AS IDENTITY,
     request_id INTEGER NOT NULL,
@@ -155,17 +123,13 @@ CREATE TABLE reviews (
     CONSTRAINT ck_reviews_rating CHECK (rating BETWEEN 1 AND 5)
 );
 
--- =============================================================================
--- Foreign Key Indexes
--- =============================================================================
+CREATE INDEX idx_services_category_id ON services (category_id);
 CREATE INDEX idx_requests_customer_id ON requests (customer_id);
 CREATE INDEX idx_requests_technician_id ON requests (technician_id);
 CREATE INDEX idx_request_items_request_id ON request_items (request_id);
+CREATE INDEX idx_request_items_service_id ON request_items (service_id);
 CREATE INDEX idx_payments_request_id ON payments (request_id);
 
--- =============================================================================
--- Table Comments
--- =============================================================================
 COMMENT ON TABLE service_categories IS 'Lookup table storing service categories and their active status.';
 COMMENT ON TABLE customers IS 'Stores registered customers requesting technical repair services.';
 COMMENT ON TABLE technicians IS 'Stores certified technicians, specialties, hourly rates, and employment status.';
@@ -175,9 +139,6 @@ COMMENT ON TABLE request_items IS 'Line items detailing services performed and u
 COMMENT ON TABLE payments IS 'Financial payment transactions recorded against service requests.';
 COMMENT ON TABLE reviews IS 'Customer satisfaction ratings and feedback for completed service requests.';
 
--- =============================================================================
--- Schema Evolution (ALTER TABLE)
--- =============================================================================
 ALTER TABLE technicians
     ADD COLUMN hire_date DATE;
 

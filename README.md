@@ -24,10 +24,6 @@ service-repair-sql/
     └── 04_ddl_cleanup_demo.sql  # Standalone temporary table demo (CREATE, INSERT, SELECT, DROP)
 ```
 
-<!-- Optional static diagram image once added:
-![Database ERD](assets/erd.png)
--->
-
 ---
 
 ## Entity-Relationship Diagram (ERD)
