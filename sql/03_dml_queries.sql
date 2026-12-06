@@ -55,8 +55,8 @@ SELECT
     COALESCE(SUM(ri.quantity * ri.unit_price), 0.00) AS total_revenue
 FROM service_categories sc
 LEFT JOIN services s ON s.category_id = sc.category_id
-LEFT JOIN request_items ri ON ri.service_id = s.service_id
-LEFT JOIN requests r ON r.request_id = ri.request_id AND r.status = 'COMPLETED'
+LEFT JOIN (request_items ri INNER JOIN requests r ON r.request_id = ri.request_id AND r.status = 'COMPLETED')
+    ON ri.service_id = s.service_id
 GROUP BY sc.category_id, sc.category_name
 ORDER BY total_revenue DESC, sc.category_name ASC;
 
